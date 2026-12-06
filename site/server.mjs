@@ -314,6 +314,29 @@ function normalizeGoal(goal) {
   };
 }
 
+const DOING_STATES = new Set(['active', 'as_needed', 'planned', 'unused']);
+
+/**
+ * «Что делаю» по кейсу: режим, упражнения, лекарства. Подробности пункта (markdown) нужны только
+ * странице кейса — в общий список кейсов они не попадают.
+ */
+function normalizeDoing(doing, withDetails = false) {
+  if (!Array.isArray(doing)) return [];
+  return doing
+    .filter((d) => d && d.title)
+    .map((d) => {
+      const details = withDetails ? str(d.details).trim() : '';
+      return {
+        title: str(d.title),
+        how: str(d.how),
+        state: DOING_STATES.has(d.state) ? d.state : 'active',
+        since: dateStr(d.since),
+        source: str(d.source),
+        ...(details ? { details_html: renderMarkdown(details, '/cases/') } : {}),
+      };
+    });
+}
+
 function normalizeCase(meta, id) {
   return {
     id,
@@ -330,6 +353,7 @@ function normalizeCase(meta, id) {
     metrics: list(meta.metrics),
     records: list(meta.records),
     goal: normalizeGoal(meta.goal),
+    doing: normalizeDoing(meta.doing),
     updated: dateStr(meta.updated),
   };
 }
@@ -361,7 +385,7 @@ async function getCase(id) {
     return null;
   }
   const { meta, body } = parseFrontmatter(text);
-  return { ...normalizeCase(meta, id), html: renderMarkdown(body, '/cases/') };
+  return { ...normalizeCase(meta, id), doing: normalizeDoing(meta.doing, true), html: renderMarkdown(body, '/cases/') };
 }
 
 /** Закрыть кейс или открыть снова — кнопки на сайте. */

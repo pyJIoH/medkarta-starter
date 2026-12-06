@@ -1,7 +1,7 @@
 // Кейсы: то, за чем наблюдаем. Список (активные / закрытые) и страница кейса
 // с эпизодами, связанными показателями и записями. Кейс можно закрыть и открыть снова.
 
-import { $, esc, enc, icon, statusIcon, priorityIcon, fmtDate, relTime, count, plural, dateParts, STATUS, PRIORITY } from '../util.js';
+import { $, esc, enc, icon, statusIcon, priorityIcon, fmtDate, relTime, count, plural, dateParts, STATUS, PRIORITY, DOING } from '../util.js';
 import { store, api, post, refresh, sortedCases, episodesOf, recordById, goalState, who, genomeForCase } from '../store.js';
 import {
   statusPill, valueHtml, typeBadge, empty, metricLink, recordLink, caseLink, kindLabel, internalizeLinks, toast,
@@ -121,6 +121,30 @@ function episodesCard(c, eps) {
     </section>`;
 }
 
+/** Пункт блока «Что делаю»: что, как, с какого времени и откуда; подробности раскрываются по клику. */
+function doingRow(d) {
+  const meta = [d.since ? `с ${fmtDate(d.since, 'short')}` : '', d.source].filter(Boolean);
+  return `
+    <div class="doing doing-${esc(d.state)}">
+      <div class="doing-top"><h3>${esc(d.title)}</h3><span class="doing-state">${esc(DOING[d.state])}</span></div>
+      ${d.how ? `<p class="doing-how">${esc(d.how)}</p>` : ''}
+      ${meta.length ? `<p class="doing-meta">${meta.map(esc).join(' · ')}</p>` : ''}
+      ${d.details_html ? `<details class="doing-details"><summary>Подробнее</summary><div class="prose">${d.details_html}</div></details>` : ''}
+    </div>`;
+}
+
+/** «Что делаю»: режим, упражнения, лекарства. Сначала то, что делается; в конце — назначенное, но не используемое. */
+function doingCard(items) {
+  if (!items?.length) return '';
+  const order = Object.keys(DOING);
+  const sorted = [...items].sort((a, b) => order.indexOf(a.state) - order.indexOf(b.state));
+  return `
+    <section class="card">
+      <div class="card-head"><h2>Что делаю</h2><span class="card-count">${items.length}</span></div>
+      <div class="rows">${sorted.map(doingRow).join('')}</div>
+    </section>`;
+}
+
 function sideMetrics(tests) {
   if (!tests.length) return '';
   return `
@@ -225,6 +249,7 @@ export async function renderCase({ view, params }) {
     <div class="split">
       <div class="split-main">
         ${closed ? '' : goalBlock(goalState(c))}
+        ${closed ? '' : doingCard(c.doing)}
         ${showEpisodes ? episodesCard(c, eps) : ''}
         <article class="doc"><div class="prose">${c.html}</div></article>
       </div>

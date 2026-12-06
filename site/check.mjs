@@ -19,6 +19,7 @@ const TYPES = new Set(['labs', 'imaging', 'visit', 'treatment', 'note', 'summary
 const STATUSES = new Set(['ok', 'watch', 'action']);
 const KINDS = new Set(['symptom', 'condition', 'finding', 'goal']);
 const PRIORITIES = new Set(['high', 'medium', 'low']);
+const DOING_STATES = new Set(['active', 'as_needed', 'planned', 'unused']);
 const PLAN_KINDS = new Set(['labs', 'visit', 'task', 'vaccine', 'screening']);
 const FLAGS = new Set(['', 'H', 'L', 'A']);
 const METRIC_COLUMNS = 'date,test,value,unit,ref_low,ref_high,flag,category,test_original,lab,record,comment';
@@ -181,6 +182,22 @@ if (exists(casesDir)) {
     } else if (!str(meta.next)) warn(where, 'нет next — следующего шага');
     if (meta.kind === 'goal' && !(meta.goal?.metric && Number.isFinite(Number(meta.goal?.target)))) {
       err(where, 'у цели должен быть блок goal с metric и числовым target');
+    }
+    if (meta.doing != null) {
+      if (!Array.isArray(meta.doing)) err(where, 'doing должен быть списком пунктов');
+      else {
+        for (const d of meta.doing) {
+          const title = str(d?.title);
+          if (!title) {
+            err(where, 'в doing есть пункт без title');
+            continue;
+          }
+          if (d.state != null && !DOING_STATES.has(d.state)) err(where, `doing → «${title}»: state должен быть ${[...DOING_STATES].join(', ')}`);
+          if (d.since != null && !LOOSE_DATE.test(str(d.since))) err(where, `doing → «${title}»: since должна быть YYYY, YYYY-MM или YYYY-MM-DD, сейчас «${str(d.since)}»`);
+          if (d.details != null) checkLinks(path.join(casesDir, name), str(d.details));
+        }
+        if (/^## Что делаю\s*$/m.test(fm.body)) warn(where, 'раздел «Что делаю» есть и в тексте, и в поле doing — оставь его только в doing: сайт рисует блок сам');
+      }
     }
     checkLinks(path.join(casesDir, name), fm.body);
   }

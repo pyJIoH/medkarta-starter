@@ -148,6 +148,14 @@ export const CASE_KINDS = {
   goal: 'Цель',
 };
 
+// «Что делаю» по кейсу: состояние пункта. Порядок ключей — порядок пунктов в блоке.
+export const DOING = {
+  active: 'Делаю',
+  as_needed: 'По необходимости',
+  planned: 'В планах',
+  unused: 'Не использую',
+};
+
 export const PLAN_KINDS = {
   labs: { label: 'Анализы', icon: 'flask' },
   visit: { label: 'Визит', icon: 'visit' },

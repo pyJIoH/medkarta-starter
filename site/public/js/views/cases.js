@@ -192,18 +192,30 @@ function sideRecords(records) {
     </section>`;
 }
 
+const priorityText = (p) => `${PRIORITY[p]} приоритет`;
+
 /**
- * Переключатель приоритета — меняется сразу, без кнопки «сохранить». Стоит в строке плашек над заголовком
- * и сделан мелким: приоритет меняют редко.
+ * Приоритет в шапке кейса — плашка с текущим значением в одной строке с остальными. По нажатию открывается
+ * список; выбор сохраняется сразу, без кнопки «сохранить». Сам <select> прозрачный и лежит поверх плашки:
+ * так работают клик в любое её место, клавиатура и системный список на телефоне.
  */
 function priorityControl(c) {
-  const option = (p) =>
-    `<label><input type="radio" name="priority" value="${p}"${c.priority === p ? ' checked' : ''}><span>${priorityIcon(p, 12)}${PRIORITY[p]}</span></label>`;
+  const option = (p) => `<option value="${p}"${c.priority === p ? ' selected' : ''}>${PRIORITY[p]}</option>`;
   return `
-    <div class="prio-control">
-      <span class="prio-control-label" id="prio-label">Приоритет</span>
-      <div class="segmented prio-seg" role="radiogroup" aria-labelledby="prio-label">${Object.keys(PRIORITY).map(option).join('')}</div>
-    </div>`;
+    <label class="prio prio-select prio-${esc(c.priority)}" title="Приоритет кейса — нажми, чтобы сменить">
+      ${priorityIcon(c.priority, 13)}
+      <span class="prio-select-text">${priorityText(c.priority)}</span>
+      ${icon('chevron', 12, 'prio-select-caret')}
+      <select name="priority" aria-label="Приоритет кейса">${Object.keys(PRIORITY).map(option).join('')}</select>
+    </label>`;
+}
+
+/** Перерисовывает плашку под выбранный приоритет: столбики, слово и цвет. */
+function paintPriority(select, priority) {
+  const face = select.closest('.prio-select');
+  face.className = `prio prio-select prio-${priority}`;
+  face.querySelector('.prio-icon').outerHTML = priorityIcon(priority, 13);
+  face.querySelector('.prio-select-text').textContent = priorityText(priority);
 }
 
 let current = null; // кейс, открытый сейчас, — для диалогов
@@ -268,21 +280,21 @@ export async function renderCase({ view, params }) {
 
   $('.case-head', view).addEventListener('click', onAction);
   $('.split-main', view).addEventListener('click', onAction);
-  $('.prio-seg', view)?.addEventListener('change', onPriority);
+  $('.prio-select select', view)?.addEventListener('change', onPriority);
 }
 
 async function onPriority(e) {
-  const group = e.currentTarget;
-  const priority = e.target.value;
+  const select = e.currentTarget;
+  const priority = select.value;
   const before = current.priority;
   try {
     await post('/api/case/priority', { id: current.id, priority });
     current.priority = priority;
+    paintPriority(select, priority);
     toast(`Приоритет — ${PRIORITY[priority].toLowerCase()}.`);
     await refresh();
   } catch (err) {
-    const back = group.querySelector(`input[value="${before}"]`);
-    if (back) back.checked = true;
+    select.value = before;
     toast(`Не сохранилось: ${err.message}`, true);
   }
 }

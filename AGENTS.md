@@ -124,7 +124,7 @@ site/                  локальный сайт: npm start → http://localho
 | Действие на сайте | Что меняется |
 |---|---|
 | «Закрыть кейс» / «Открыть снова» | `cases/<id>.md`: `state`, `closed`, `resolution`, `reopened`, `updated` |
-| Переключатель «Приоритет» в кейсе | `cases/<id>.md`: `priority`, `updated` |
+| Список «Приоритет» в шапке кейса | `cases/<id>.md`: `priority`, `updated` |
 | «Записать эпизод» | новая строка в `metrics/episodes.csv` |
 | Галочка в плане | `plan.yaml`: `done`, `done_date` |
 | Звёздочка у показателя | `metrics/pinned.json` |

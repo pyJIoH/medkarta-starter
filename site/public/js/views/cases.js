@@ -192,10 +192,13 @@ function sideRecords(records) {
     </section>`;
 }
 
-/** Переключатель приоритета — меняется сразу, без кнопки «сохранить». */
+/**
+ * Переключатель приоритета — меняется сразу, без кнопки «сохранить». Стоит в строке плашек над заголовком
+ * и сделан мелким: приоритет меняют редко.
+ */
 function priorityControl(c) {
   const option = (p) =>
-    `<label><input type="radio" name="priority" value="${p}"${c.priority === p ? ' checked' : ''}><span>${priorityIcon(p)}${PRIORITY[p]}</span></label>`;
+    `<label><input type="radio" name="priority" value="${p}"${c.priority === p ? ' checked' : ''}><span>${priorityIcon(p, 12)}${PRIORITY[p]}</span></label>`;
   return `
     <div class="prio-control">
       <span class="prio-control-label" id="prio-label">Приоритет</span>
@@ -225,13 +228,13 @@ export async function renderCase({ view, params }) {
           <span class="state state-${c.state}">${closed ? `${icon('check', 14)}Закрыт` : 'Открыт'}</span>
           ${closed || c.kind === 'goal' ? '' : statusPill(c.status)}
           <span class="chip">${esc(kindLabel(c.kind))}</span>
+          ${priorityControl(c)}
         </div>
         <h1>${esc(c.title)}</h1>
         <p class="lead">${esc(c.summary)}</p>
         <div class="case-dates">
           Начало — ${esc(fmtDate(c.opened))}${dateParts(c.opened)?.d ? ` (${esc(relTime(c.opened, today))})` : ''}${closed && c.closed ? ` · закрыт ${esc(fmtDate(c.closed))}` : ''}
         </div>
-        ${priorityControl(c)}
       </div>
       <div class="case-actions">
         ${

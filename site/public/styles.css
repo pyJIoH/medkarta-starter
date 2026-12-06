@@ -362,10 +362,11 @@ a.sys-chip:hover { border-color: var(--border-strong); color: var(--ink); text-d
 .state-closed { background: var(--surface-3); color: var(--ink-2); }
 .case-dates { font-size: 13px; color: var(--ink-3); margin-top: 8px; }
 .case-actions { display: flex; gap: 8px; flex: none; }
-.prio-control { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 12px; }
-.prio-control-label { font-size: 13px; color: var(--ink-3); }
-.prio-seg { margin-bottom: 0; }
-.prio-seg label > span { --prio-c: var(--muted); display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; font-size: 13px; }
+.prio-control { display: flex; align-items: center; gap: 6px; }
+.prio-control-label { font-size: 12.5px; color: var(--ink-3); }
+.prio-seg { margin-bottom: 0; padding: 2px; border-radius: 8px; }
+.prio-seg label { display: flex; }
+.prio-seg label > span { --prio-c: var(--muted); display: inline-flex; align-items: center; gap: 5px; padding: 1px 8px; border-radius: 6px; font-size: 12.5px; line-height: 18px; }
 .prio-seg input[value='high'] + span { --prio-c: var(--series-2); }
 .prio-seg input[value='low'] + span { --prio-c: var(--series-1); }
 .segmented.prio-seg input:checked + span {
